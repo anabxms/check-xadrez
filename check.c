@@ -15,7 +15,7 @@ int main(void)
     } else {
         printf("NAO XEQUE");
     }
-    
+
 }
 
 void registraTabuleiro(char matriz[8][8]) {
@@ -32,7 +32,7 @@ void achaPosicao(char matriz[8][8], int *x_rei, int *y_rei) {
 
     for (int x = 0; x < 8; x++) {
         for (int y = 0; y < 8; y++) {
-            
+
             if (matriz[x][y] == 'K') {
                 *x_rei = x;
                 *y_rei = y;
@@ -41,6 +41,17 @@ void achaPosicao(char matriz[8][8], int *x_rei, int *y_rei) {
         }
     }
 
+}
+
+// Le uma casa do tabuleiro com seguranca: fora do tabuleiro (8x8) nao existe
+// peca nenhuma, entao retorna um caractere que nunca bate com peca real.
+// Sem isso, qualquer peca perto da borda (rei incluso, como no exemplo do
+// README) fazia o programa ler memoria fora do tabuleiro.
+char getCasa(char tabuleiro[8][8], int x, int y) {
+    if (x < 0 || x > 7 || y < 0 || y > 7) {
+        return '.';
+    }
+    return tabuleiro[x][y];
 }
 
 int temPeca(char posicao_matriz, char peca_inimigo){
@@ -57,16 +68,16 @@ int peao(char tabuleiro[8][8], int x_rei, int y_rei) {
 
     if (x_rei == 0) {
         return 0;
-    } else if(temPeca(tabuleiro[x_rei-1][y_rei-1], 'p')){
+    } else if(temPeca(getCasa(tabuleiro, x_rei-1, y_rei-1), 'p')){
         return 1;
-    } else if (temPeca(tabuleiro[x_rei-1][y_rei+1], 'p')){
+    } else if (temPeca(getCasa(tabuleiro, x_rei-1, y_rei+1), 'p')){
         return 1;
-    }  else if (temPeca(tabuleiro[x_rei+1][y_rei-1], 'p')){
+    }  else if (temPeca(getCasa(tabuleiro, x_rei+1, y_rei-1), 'p')){
         return 1;
-    }  else if (temPeca(tabuleiro[x_rei+1][y_rei+1], 'p')){
+    }  else if (temPeca(getCasa(tabuleiro, x_rei+1, y_rei+1), 'p')){
         return 1;
-    } 
-    
+    }
+
     return 0;
 }
 
@@ -74,9 +85,9 @@ int torre_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
 
     int protegido = 0;
 
-    // direito 
+    // direito
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei+1][y_rei], peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei+1, y_rei), peca[i]);
     }
 
     if (!protegido){
@@ -88,8 +99,9 @@ int torre_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
     }
 
     // esquerdo
+    protegido = 0;
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei-1][y_rei], peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei-1, y_rei), peca[i]);
     }
 
     if (!protegido){
@@ -101,8 +113,9 @@ int torre_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
     }
 
     // cima
+    protegido = 0;
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei][y_rei-1], peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei, y_rei-1), peca[i]);
     }
 
     if (!protegido){
@@ -114,8 +127,9 @@ int torre_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
     }
 
     // baixo
+    protegido = 0;
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei][y_rei+1], peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei, y_rei+1), peca[i]);
     }
 
     if (!protegido){
@@ -132,73 +146,71 @@ int torre_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
 
 int bispo_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
 
-    int protegido = 0;
+    int protegido;
     char pecas_adv[5] = "ptcqk";
 
     // movimento diagonal esquerda superior
+    protegido = 0;
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei-1][y_rei-1], peca[i]);
-        protegido += temPeca(tabuleiro[x_rei-1][y_rei-1], pecas_adv[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei-1, y_rei-1), peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei-1, y_rei-1), pecas_adv[i]);
     }
 
     if(!protegido){
- 
-        for (int i = 1; x_rei-i >= 0 && y_rei - i >= 0; i++) {
-            if (tabuleiro[x_rei-i][y_rei-i] == 'b' || tabuleiro[x_rei-i][y_rei-i] == 'q') {
+        for (int i = 1; x_rei-i >= 0 && y_rei-i >= 0; i++) {
+            char casa = getCasa(tabuleiro, x_rei-i, y_rei-i);
+            if (casa == 'b' || casa == 'q') {
                 return 1;
             }
-        } 
-    
+        }
     }
-    
+
     // movimento diagonal direita superior
+    protegido = 0;
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei-1][y_rei+1], peca[i]);
-        protegido += temPeca(tabuleiro[x_rei-1][y_rei-1], pecas_adv[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei-1, y_rei+1), peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei-1, y_rei+1), pecas_adv[i]);
     }
 
     if(!protegido){
- 
-        for (int i = 1; x_rei-i >= 0 && y_rei - i >= 0; i++) {
-            if (tabuleiro[x_rei-i][y_rei+i] == 'b' || tabuleiro[x_rei-i][y_rei+i] == 'q') {
-            return 1;
+        for (int i = 1; x_rei-i >= 0 && y_rei+i < 8; i++) {
+            char casa = getCasa(tabuleiro, x_rei-i, y_rei+i);
+            if (casa == 'b' || casa == 'q') {
+                return 1;
+            }
         }
-        } 
-    
     }
 
     // movimento diagonal esquerda inferior
+    protegido = 0;
     for (int i = 0; i < 5; i++){
-        protegido += temPeca(tabuleiro[x_rei+1][y_rei-1], peca[i]);
-        protegido += temPeca(tabuleiro[x_rei-1][y_rei-1], pecas_adv[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei+1, y_rei-1), peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei+1, y_rei-1), pecas_adv[i]);
     }
 
     if(!protegido){
- 
-        for (int i = 1; x_rei-i >= 0 && y_rei - i >= 0; i++) {
-            if (tabuleiro[x_rei+i][y_rei-i] == 'b' || tabuleiro[x_rei+i][y_rei-i] == 'q') {
-            return 1;
+        for (int i = 1; x_rei+i < 8 && y_rei-i >= 0; i++) {
+            char casa = getCasa(tabuleiro, x_rei+i, y_rei-i);
+            if (casa == 'b' || casa == 'q') {
+                return 1;
             }
-        } 
-    
-    }
-
-    // movimento diagonal direita inferior
-    for (int i = 1; x_rei+i <8 && y_rei+i < 8; i++) {
-        for (int j = 0; j < 5; j++){
-            protegido += temPeca(tabuleiro[x_rei+i][y_rei+i], peca[j]);
-            protegido += temPeca(tabuleiro[x_rei+i][y_rei+i], pecas_adv[j]);
         }
     }
 
-    if(!protegido){
+    // movimento diagonal direita inferior
+    protegido = 0;
+    for (int i = 0; i < 5; i++){
+        protegido += temPeca(getCasa(tabuleiro, x_rei+1, y_rei+1), peca[i]);
+        protegido += temPeca(getCasa(tabuleiro, x_rei+1, y_rei+1), pecas_adv[i]);
+    }
 
-        for (int i = 1; x_rei+i <8 && y_rei+i < 8; i++) {
-            if (tabuleiro[x_rei+i][y_rei+i] == 'b' || tabuleiro[x_rei+i][y_rei+i] == 'q') {
-            return 1;
+    if(!protegido){
+        for (int i = 1; x_rei+i < 8 && y_rei+i < 8; i++) {
+            char casa = getCasa(tabuleiro, x_rei+i, y_rei+i);
+            if (casa == 'b' || casa == 'q') {
+                return 1;
             }
-        } 
-    
+        }
     }
 
     return 0;
@@ -206,21 +218,21 @@ int bispo_rainha(char tabuleiro[8][8], char peca[5], int x_rei, int y_rei) {
 
 int cavalo(char tabuleiro[8][8], int x_rei, int y_rei) {
 
-    if (tabuleiro[x_rei+1][y_rei+2]  == 'c') {
+    if (getCasa(tabuleiro, x_rei+1, y_rei+2) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei+1][y_rei-2]  == 'c') {
+    } else if (getCasa(tabuleiro, x_rei+1, y_rei-2) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei-1][y_rei+2] == 'c') {
+    } else if (getCasa(tabuleiro, x_rei-1, y_rei+2) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei-1][y_rei-2] == 'c') {
+    } else if (getCasa(tabuleiro, x_rei-1, y_rei-2) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei+2][y_rei+1] == 'c') {
+    } else if (getCasa(tabuleiro, x_rei+2, y_rei+1) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei-2][y_rei+1] == 'c') {
+    } else if (getCasa(tabuleiro, x_rei-2, y_rei+1) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei+2][y_rei-1] == 'c') {
+    } else if (getCasa(tabuleiro, x_rei+2, y_rei-1) == 'c') {
         return 1;
-    } else if (tabuleiro[x_rei-2][y_rei-1] == 'c') {
+    } else if (getCasa(tabuleiro, x_rei-2, y_rei-1) == 'c') {
         return 1;
     }
 
@@ -230,21 +242,21 @@ int cavalo(char tabuleiro[8][8], int x_rei, int y_rei) {
 
 int rei(char tabuleiro[8][8], int x_rei, int y_rei) {
 
-    if (tabuleiro[x_rei+1][y_rei] == 'k') {
+    if (getCasa(tabuleiro, x_rei+1, y_rei) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei-1][y_rei]  == 'k') {
+    } else if (getCasa(tabuleiro, x_rei-1, y_rei) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei][y_rei+1] == 'k') {
+    } else if (getCasa(tabuleiro, x_rei, y_rei+1) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei][y_rei+1] == 'k') {
+    } else if (getCasa(tabuleiro, x_rei, y_rei-1) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei-1][y_rei-1] == 'k') {
+    } else if (getCasa(tabuleiro, x_rei-1, y_rei-1) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei-1][y_rei+1] == 'k') {
+    } else if (getCasa(tabuleiro, x_rei-1, y_rei+1) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei+1][y_rei-1] == 'k') {
+    } else if (getCasa(tabuleiro, x_rei+1, y_rei-1) == 'k') {
         return 1;
-    } else if (tabuleiro[x_rei+1][y_rei+1] == 'k') {
+    } else if (getCasa(tabuleiro, x_rei+1, y_rei+1) == 'k') {
         return 1;
     }
 
@@ -259,7 +271,7 @@ int check(char tabuleiro[8][8]){
     int check = 0;
 
     registraTabuleiro(tabuleiro);
-    
+
     int x_rei, y_rei;
     achaPosicao(tabuleiro, &x_rei, &y_rei);
 
@@ -272,10 +284,10 @@ int check(char tabuleiro[8][8]){
     if (checkPeao || checkTorreRainha || checkBispoRainha || checkCavalo || checkRei) {
         check = 1;
     }
-               
+
     if(check){
         return 1;
-    } 
+    }
 
     return 0;
 
